@@ -244,9 +244,13 @@ Promise.all([fetch(urlAcquisti).then(r=>r.json()), fetch(urlPrelievi).then(r=>r.
     document.getElementById("gainNeg").className = "negativo";
 
     // ===== DATI GRAFICI =====
-    let labels = dati.map(d=>d.data).reverse();
+let datiGrafico = dati.slice().reverse();
 
-    let prezzi = dati.filter(d=>d.tipo==="acquisto").map(d=>d.prezzo).reverse();
+let labels = datiGrafico.map(d => d.data);
+
+let prezzi = datiGrafico.map(d =>
+    d.tipo === "acquisto" ? d.prezzo : null
+);
 
     let cumulato = [];
     let cumulBTC = 0;
@@ -272,10 +276,18 @@ Promise.all([fetch(urlAcquisti).then(r=>r.json()), fetch(urlPrelievi).then(r=>r.
     });
 
     // ===== GRAFICI =====
-    new Chart(document.getElementById("chartPrezzo"),{
-        type:"line",
-        data:{labels,datasets:[{label:"Prezzo BTC", data:prezzi, tension:0.3}]}
-    });
+new Chart(document.getElementById("chartPrezzo"),{
+    type:"line",
+    data:{
+        labels: labels,
+        datasets:[{
+            label:"Prezzo BTC",
+            data: prezzi,
+            tension:0.3,
+            spanGaps:false
+        }]
+    }
+});
 
     new Chart(document.getElementById("chartCumulato"),{
         type:"line",
