@@ -99,7 +99,7 @@ tr:nth-child(even) {
 <!-- TAB -->
 <div class="tabs">
     <div class="tab active" onclick="showTab('totale')">Totale</div>
-    <div class="tab" onclick="showTab('cart')">Cartimpronta</div>
+    <div class="tab" onclick="showTab('cart')">Numia</div>
     <div class="tab" onclick="showTab('nexi')">Nexi</div>
 </div>
 
@@ -107,7 +107,7 @@ tr:nth-child(even) {
 <div id="totale" class="tab-content">
 
 <div class="card totali">
-    <div class="cart">Cartimpronta: <span id="totCart"></span></div>
+    <div class="cart">Numia: <span id="totCart"></span></div>
     <div class="nexi">Nexi: <span id="totNexi"></span></div>
     <div class="tot">Totale: <span id="totAll"></span></div>
 </div>
@@ -123,7 +123,7 @@ tr:nth-child(even) {
             <tr>
                 <th>Anno</th>
                 <th>Mese</th>
-                <th>Cartimpronta</th>
+                <th>Numia</th>
                 <th>Nexi</th>
                 <th>Totale</th>
             </tr>
@@ -266,7 +266,7 @@ fetch(url)
         data: {
             labels: labels,
             datasets: [
-                { label:'Cartimpronta', data:cart, borderColor:'#0b3d91' },
+                { label:'Numia', data:cart, borderColor:'#0b3d91' },
                 { label:'Nexi', data:nexi, borderColor:'#66b3ff' },
                 { label:'Totale', data:tot, borderColor:'#2e8b57' }
             ]
@@ -275,7 +275,7 @@ fetch(url)
 
     new Chart(document.getElementById("graficoCart"), {
         type: 'bar',
-        data: { labels: cartLabels, datasets:[{label:'Cartimpronta', data:cartData, backgroundColor:'#0b3d91'}]}
+        data: { labels: cartLabels, datasets:[{label:'Numia', data:cartData, backgroundColor:'#0b3d91'}]}
     });
 
     new Chart(document.getElementById("graficoNexi"), {
