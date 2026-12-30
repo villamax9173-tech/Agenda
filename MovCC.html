@@ -1,27 +1,843 @@
-function creaGrafici(lista) {
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movimenti Conto Corrente</title>
+
+<link rel="stylesheet" href="menu.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f5f5f5;
+    color: #333;
+}
+
+#loginOverlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.login-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 320px;
+    max-width: calc(100% - 60px);
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.login-card h2 {
+    color: #2c3e50;
+}
+
+.login-card input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+.login-card button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background: #2c3e50;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#error {
+    color: red;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 6px rgba(0,0,0,0.08);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 8px;
+}
+
+th {
+    background: #2c3e50;
+    color: white;
+    text-align: left;
+}
+
+td {
+    border-bottom: 1px solid #eee;
+}
+
+tr:hover {
+    background: #fafafa;
+}
+
+.importo {
+    text-align: right;
+    font-weight: bold;
+}
+
+.dare {
+    color: #c0392b;
+}
+
+.avere {
+    color: #2e7d32;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+button.tab {
+    margin: 3px 5px 3px 0;
+    padding: 7px 12px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    background: #ddd;
+}
+
+button.tab.active {
+    background: #2c3e50;
+    color: white;
+}
+
+#filtro {
+    box-sizing: border-box;
+    padding: 9px;
+    width: 300px;
+    max-width: 100%;
+    margin-bottom: 10px;
+}
+
+#statoRicerca {
+    font-size: 13px;
+    color: #666;
+    margin: 5px 0 10px;
+}
+
+#totali {
+    margin: 10px 0;
+    font-weight: bold;
+}
+
+#tabellaContainer {
+    overflow-x: auto;
+}
+
+#tabella {
+    min-width: 500px;
+}
+
+#filtriMovimenti {
+    margin-bottom: 15px;
+}
+
+@media (max-width: 700px) {
+    .container {
+        padding: 10px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    #filtriMovimenti button {
+        margin-bottom: 6px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div id="loginOverlay">
+    <div class="login-card">
+        <h2>Accesso</h2>
+
+        <input
+            type="password"
+            id="passwordInput"
+            placeholder="Inserisci password">
+
+        <button onclick="checkPassword()">Accedi</button>
+
+        <div id="error"></div>
+    </div>
+</div>
+
+<!-- MENU -->
+
+<div id="menu-container"></div>
+
+<div class="container">
+
+<h1>Movimenti Conto Corrente</h1>
+
+<!-- MESI -->
+
+<div id="tabs"></div>
+
+<!-- TABELLA MOVIMENTI -->
+
+<div class="card">
+
+    <input
+        type="text"
+        id="filtro"
+        placeholder="Cerca causale...">
+
+    <div id="statoRicerca"></div>
+
+    <div id="totali"></div>
+
+    <div id="tabellaContainer">
+        <table id="tabella">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Causale</th>
+                    <th style="text-align:right">Importo</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- GRAFICI PRINCIPALI -->
+
+<div class="grid">
+
+    <div class="card">
+        <h3>Saldo nel tempo</h3>
+        <canvas id="saldoChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h3>Entrate vs Uscite</h3>
+        <canvas id="pieChart"></canvas>
+    </div>
+
+</div>
+
+<!-- GRAFICO GIORNALIERO -->
+
+<div class="card">
+
+    <h3>Movimenti per giorno</h3>
+
+    <div id="filtriMovimenti">
+
+        <button
+            class="tab active"
+            onclick="cambiaVista('uscite', this)">
+            Solo uscite
+        </button>
+
+        <button
+            class="tab"
+            onclick="cambiaVista('entrate', this)">
+            Solo entrate
+        </button>
+
+        <button
+            class="tab"
+            onclick="cambiaVista('tutte', this)">
+            Entrate + Uscite
+        </button>
+
+    </div>
+
+    <canvas id="barChart"></canvas>
+
+</div>
+
+</div>
+
+<script>
+
+// =====================================================
+// MENU
+// =====================================================
+
+fetch("menu.html")
+.then(r => r.text())
+.then(d => {
+    document.getElementById("menu-container").innerHTML = d;
+})
+.catch(err => console.error("Errore caricamento menu:", err));
+
+
+// =====================================================
+// PASSWORD
+// =====================================================
+
+function codificaData(data) {
+
+    const map = ['a','b','c','d','e','f','g','h','i','j'];
+
+    return data.replace(/\d/g, d => map[d])
+               .replace(/\//g, '@');
+}
+
+function generaPasswordOggi() {
+
+    const oggi = new Date();
+
+    const raw =
+        String(oggi.getDate()).padStart(2, '0') + "/" +
+        String(oggi.getMonth() + 1).padStart(2, '0') + "/" +
+        oggi.getFullYear();
+
+    return codificaData(raw);
+}
+
+function checkPassword() {
+
+    const input = document.getElementById("passwordInput").value;
+
+    if (input === generaPasswordOggi()) {
+
+        sessionStorage.setItem("auth", "ok");
+
+        document.getElementById("loginOverlay").style.display = "none";
+
+        caricaDati();
+
+    } else {
+
+        document.getElementById("error").innerText = "Password errata";
+
+    }
+}
+
+window.onload = () => {
+
+    if (sessionStorage.getItem("auth") === "ok") {
+
+        document.getElementById("loginOverlay").style.display = "none";
+
+        caricaDati();
+
+    }
+};
+
+
+// =====================================================
+// CONFIGURAZIONE API
+// =====================================================
+
+function getApiBase() {
+
+    const parts = [
+        "I-rrqvXKD9io",
+        "sCOpeRZbyFE",
+        "uhXI_HuPb2QZ",
+        "oGpMU95g9AzF",
+        "uuPP7BQ=="
+    ];
+
+    const key = parts.join("");
+
+    return "https://agendavillamaxapi-dyhrhdhzdzewh5hz.canadacentral-01.azurewebsites.net/api/";
+}
+
+function getUrlRecenti() {
+    return getApiBase() + "GetCCTop?code=" + getApiKey();
+}
+
+function getUrlCompleti() {
+    return getApiBase() + "GetCC?code=" + getApiKey();
+}
+
+function getApiKey() {
+
+    const parts = [
+        "I-rrqvXKD9io",
+        "sCOpeRZbyFE",
+        "uhXI_HuPb2QZ",
+        "oGpMU95g9AzF",
+        "uuPP7BQ=="
+    ];
+
+    return parts.join("");
+}
+
+
+// =====================================================
+// VARIABILI
+// =====================================================
+
+let dati = [];
+let datiCompleti = null;
+
+let caricamentoCompleto = null;
+
+let datiPerMese = {};
+
+let meseAttivo = "";
+let filtroTesto = "";
+
+let saldoChart = null;
+let pieChart = null;
+let barChart = null;
+
+// Vista iniziale del grafico giornaliero
+let vistaMovimenti = "uscite";
+
+const mesi = [
+    "Gen", "Feb", "Mar", "Apr",
+    "Mag", "Giu", "Lug", "Ago",
+    "Set", "Ott", "Nov", "Dic"
+];
+
+
+// =====================================================
+// NORMALIZZAZIONE DATA
+// =====================================================
+
+function normalizzaData(d) {
+
+    if (!d) return "";
+
+    const clean = String(d).replace(/[^\d-]/g, "");
+
+    return clean.substring(0, 10);
+}
+
+function formattaData(data) {
+
+    return String(data.getDate()).padStart(2, "0") + "/" +
+           String(data.getMonth() + 1).padStart(2, "0") + "/" +
+           data.getFullYear();
+}
+
+
+// =====================================================
+// CONVERSIONE DATI API
+// =====================================================
+
+function preparaDati(json) {
+
+    return json.map(r => {
+
+        const d = normalizzaData(r.DataContabile);
+
+        const parti = d.split("-");
+
+        const date = new Date(
+            Number(parti[0]),
+            Number(parti[1]) - 1,
+            Number(parti[2])
+        );
+
+        return {
+            data: date,
+            label: date.getDate() + " " + mesi[date.getMonth()],
+            causale: (r.Causale || "").trim(),
+            importo: Number(r.Importo) || 0,
+            tipo: r.azione
+        };
+
+    }).filter(r => !isNaN(r.data.getTime()));
+
+}
+
+function ordinaDati(lista) {
+
+    lista.sort((a, b) => a.data - b.data);
+
+    return lista;
+}
+
+
+// =====================================================
+// CARICAMENTO INIZIALE - ULTIMI 150 MOVIMENTI
+// =====================================================
+
+async function caricaDati() {
+
+    mostraStato("Caricamento ultimi movimenti...");
+
+    try {
+
+        const response = await fetch(getUrlRecenti());
+
+        if (!response.ok) {
+            throw new Error("Errore HTTP " + response.status);
+        }
+
+        const json = await response.json();
+
+        dati = ordinaDati(preparaDati(json));
+
+        aggiornaVisualizzazione();
+
+        mostraStato("Visualizzazione ultimi " + dati.length + " movimenti.");
+
+    } catch (err) {
+
+        console.error(err);
+
+        mostraStato("Errore nel caricamento dei movimenti.");
+
+    }
+
+}
+
+
+// =====================================================
+// CARICAMENTO ARCHIVIO COMPLETO
+// =====================================================
+
+async function caricaArchivioCompleto() {
+
+    if (datiCompleti !== null) {
+        return datiCompleti;
+    }
+
+    if (caricamentoCompleto !== null) {
+        return caricamentoCompleto;
+    }
+
+    mostraStato("Caricamento archivio completo...");
+
+    caricamentoCompleto = fetch(getUrlCompleti())
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error("Errore HTTP " + response.status);
+            }
+
+            return response.json();
+
+        })
+        .then(json => {
+
+            datiCompleti = ordinaDati(preparaDati(json));
+
+            return datiCompleti;
+
+        })
+        .finally(() => {
+
+            caricamentoCompleto = null;
+
+        });
+
+    return caricamentoCompleto;
+
+}
+
+
+// =====================================================
+// DATI ATTUALMENTE UTILIZZATI
+// =====================================================
+
+function getDatiAttivi() {
+
+    if (filtroTesto.trim() !== "" && datiCompleti !== null) {
+        return datiCompleti;
+    }
+
+    return dati;
+
+}
+
+
+// =====================================================
+// AGGIORNAMENTO VISUALIZZAZIONE
+// =====================================================
+
+function aggiornaVisualizzazione() {
+
+    const sorgente = getDatiAttivi();
+
+    datiPerMese = {};
+
+    sorgente.forEach(r => {
+
+        const key =
+            r.data.getFullYear() + "-" +
+            String(r.data.getMonth() + 1).padStart(2, "0");
+
+        if (!datiPerMese[key]) {
+            datiPerMese[key] = [];
+        }
+
+        datiPerMese[key].push(r);
+
+    });
+
+    const chiavi = Object.keys(datiPerMese).sort().reverse();
+
+    if (!chiavi.includes(meseAttivo)) {
+        meseAttivo = chiavi[0] || "";
+    }
+
+    creaTabs();
+
+    renderTabella();
+
+    creaGrafici();
+
+}
+
+
+// =====================================================
+// RICERCA CAUSALE
+// =====================================================
+
+let timerRicerca = null;
+
+document.getElementById("filtro").addEventListener("input", function() {
+
+    filtroTesto = this.value.trim().toLowerCase();
+
+    clearTimeout(timerRicerca);
+
+    timerRicerca = setTimeout(async () => {
+
+        if (filtroTesto !== "" && datiCompleti === null) {
+
+            try {
+
+                await caricaArchivioCompleto();
+
+            } catch (err) {
+
+                console.error(err);
+
+                mostraStato("Errore caricamento archivio completo.");
+
+                return;
+
+            }
+
+        }
+
+        aggiornaVisualizzazione();
+
+        if (filtroTesto !== "") {
+
+            mostraStato(
+                "Ricerca nell'archivio completo: " +
+                datiCompleti.length + " movimenti disponibili."
+            );
+
+        } else {
+
+            mostraStato(
+                "Visualizzazione ultimi " + dati.length + " movimenti."
+            );
+
+        }
+
+    }, 250);
+
+});
+
+
+// =====================================================
+// STATO RICERCA
+// =====================================================
+
+function mostraStato(testo) {
+
+    document.getElementById("statoRicerca").innerText = testo;
+
+}
+
+
+// =====================================================
+// TABS MENSILI
+// =====================================================
+
+function creaTabs() {
+
+    const container = document.getElementById("tabs");
+
+    container.innerHTML = "";
+
+    Object.keys(datiPerMese)
+        .sort()
+        .reverse()
+        .forEach(k => {
+
+            const [anno, mese] = k.split("-");
+
+            const nome = mesi[parseInt(mese, 10) - 1] + " " + anno;
+
+            const btn = document.createElement("button");
+
+            btn.className = "tab" + (k === meseAttivo ? " active" : "");
+
+            btn.innerText = nome;
+
+            btn.onclick = () => {
+
+                meseAttivo = k;
+
+                creaTabs();
+
+                renderTabella();
+
+                creaGrafici();
+
+            };
+
+            container.appendChild(btn);
+
+        });
+
+}
+
+
+// =====================================================
+// MOVIMENTI DEL MESE SELEZIONATO
+// =====================================================
+
+function getListaMese() {
+
+    const lista = datiPerMese[meseAttivo] || [];
+
+    return lista.filter(r =>
+        r.causale.toLowerCase().includes(filtroTesto)
+    );
+
+}
+
+
+// =====================================================
+// TABELLA
+// =====================================================
+
+function renderTabella() {
+
+    const tbody = document.querySelector("#tabella tbody");
+
+    tbody.innerHTML = "";
+
+    const lista = getListaMese();
+
+    let entrate = 0;
+    let uscite = 0;
+
+    lista.slice().reverse().forEach(r => {
+
+        if (r.importo > 0) {
+            entrate += r.importo;
+        } else if (r.importo < 0) {
+            uscite += Math.abs(r.importo);
+        }
+
+        const tr = document.createElement("tr");
+
+        const tdData = document.createElement("td");
+        tdData.innerText = formattaData(r.data);
+
+        const tdCausale = document.createElement("td");
+        tdCausale.innerText = r.causale;
+
+        const tdImporto = document.createElement("td");
+
+        tdImporto.className =
+            "importo " + (r.importo < 0 ? "dare" : "avere");
+
+        tdImporto.innerText = r.importo.toLocaleString("it-IT", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        tr.appendChild(tdData);
+        tr.appendChild(tdCausale);
+        tr.appendChild(tdImporto);
+
+        tbody.appendChild(tr);
+
+    });
+
+    document.getElementById("totali").innerText =
+        "Entrate: " + entrate.toFixed(2) +
+        " € | Uscite: " + uscite.toFixed(2) +
+        " € | Saldo: " + (entrate - uscite).toFixed(2) + " €";
+
+}
+
+
+// =====================================================
+// GRAFICI
+// =====================================================
+
+function creaGrafici() {
+
+    const lista = getListaMese();
 
     let labels = [];
     let saldo = [];
 
     let cumulato = 0;
+
     let entrate = 0;
     let uscite = 0;
 
     const perGiorno = {};
-
-    // ELABORAZIONE MOVIMENTI
 
     lista.forEach(r => {
 
         cumulato += r.importo;
 
         labels.push(formattaData(r.data));
+
         saldo.push(cumulato);
 
         if (r.importo > 0) {
             entrate += r.importo;
-        }
-        else if (r.importo < 0) {
+        } else if (r.importo < 0) {
             uscite += Math.abs(r.importo);
         }
 
@@ -31,31 +847,30 @@ function creaGrafici(lista) {
             String(r.data.getDate()).padStart(2, "0");
 
         if (!perGiorno[key]) {
+
             perGiorno[key] = {
                 label: formattaData(r.data),
                 data: r.data,
                 entrate: 0,
                 uscite: 0
             };
+
         }
 
         if (r.importo > 0) {
             perGiorno[key].entrate += r.importo;
-        }
-        else if (r.importo < 0) {
+        } else if (r.importo < 0) {
             perGiorno[key].uscite += Math.abs(r.importo);
         }
 
     });
-
-    // DISTRUZIONE VECCHI GRAFICI
 
     if (saldoChart) saldoChart.destroy();
     if (pieChart) pieChart.destroy();
     if (barChart) barChart.destroy();
 
 
-    // GRAFICO SALDO NEL TEMPO
+    // SALDO NEL TEMPO
 
     saldoChart = new Chart(
         document.getElementById("saldoChart"),
@@ -76,23 +891,18 @@ function creaGrafici(lista) {
             },
 
             options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: true
-                    }
-                }
+                responsive: true
             }
         }
     );
 
 
-    // GRAFICO ENTRATE E USCITE
+    // ENTRATE VS USCITE
 
     pieChart = new Chart(
         document.getElementById("pieChart"),
         {
-            type: "doughnut",
+            type: "pie",
 
             data: {
                 labels: ["Entrate", "Uscite"],
@@ -113,7 +923,7 @@ function creaGrafici(lista) {
     );
 
 
-    // DATI GRAFICO GIORNALIERO
+    // GRAFICO GIORNALIERO
 
     datiGiornalieri = Object.values(perGiorno)
         .sort((a, b) => a.data - b.data);
@@ -123,7 +933,16 @@ function creaGrafici(lista) {
 }
 
 
+// =====================================================
+// VARIABILE GRAFICO GIORNALIERO
+// =====================================================
+
+let datiGiornalieri = [];
+
+
+// =====================================================
 // AGGIORNAMENTO GRAFICO GIORNALIERO
+// =====================================================
 
 function aggiornaGraficoGiornaliero() {
 
@@ -132,8 +951,6 @@ function aggiornaGraficoGiornaliero() {
     }
 
     const datasets = [];
-
-    // SOLO USCITE O TUTTE
 
     if (
         vistaMovimenti === "uscite" ||
@@ -150,9 +967,6 @@ function aggiornaGraficoGiornaliero() {
 
     }
 
-
-    // SOLO ENTRATE O TUTTE
-
     if (
         vistaMovimenti === "entrate" ||
         vistaMovimenti === "tutte"
@@ -168,9 +982,6 @@ function aggiornaGraficoGiornaliero() {
 
     }
 
-
-    // CREAZIONE GRAFICO
-
     barChart = new Chart(
         document.getElementById("barChart"),
         {
@@ -178,11 +989,11 @@ function aggiornaGraficoGiornaliero() {
 
             data: {
                 labels: datiGiornalieri.map(g => g.label),
-
                 datasets: datasets
             },
 
             options: {
+
                 responsive: true,
 
                 interaction: {
@@ -196,16 +1007,14 @@ function aggiornaGraficoGiornaliero() {
 
                         ticks: {
                             callback: function(value) {
-                                return value.toLocaleString("it-IT", {
-                                    style: "currency",
-                                    currency: "EUR"
-                                });
+                                return value.toLocaleString("it-IT") + " €";
                             }
                         }
                     }
                 },
 
                 plugins: {
+
                     legend: {
                         position: "top"
                     },
@@ -213,15 +1022,19 @@ function aggiornaGraficoGiornaliero() {
                     tooltip: {
                         callbacks: {
                             label: function(context) {
+
                                 return context.dataset.label + ": " +
                                     context.parsed.y.toLocaleString("it-IT", {
-                                        style: "currency",
-                                        currency: "EUR"
-                                    });
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    }) + " €";
+
                             }
                         }
                     }
+
                 }
+
             }
         }
     );
@@ -229,21 +1042,24 @@ function aggiornaGraficoGiornaliero() {
 }
 
 
-// CAMBIO FILTRO
+// =====================================================
+// CAMBIO FILTRO GRAFICO
+// =====================================================
 
 function cambiaVista(vista, pulsante) {
 
     vistaMovimenti = vista;
-
-    // Aggiorna pulsanti attivi
 
     document.querySelectorAll("#filtriMovimenti .tab")
         .forEach(b => b.classList.remove("active"));
 
     pulsante.classList.add("active");
 
-    // Aggiorna grafico
-
     aggiornaGraficoGiornaliero();
 
 }
+
+</script>
+
+</body>
+</html>
