@@ -1,7 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Movimenti Conto Corrente</title>
 
 <link rel="stylesheet" href="menu.css">
@@ -9,68 +11,10 @@
 
 <style>
 body {
-    font-family: Arial;
+    font-family: Arial, sans-serif;
     margin: 0;
     background: #f5f5f5;
 }
-
-/* -------- LOGIN UI -------- */
-
-#loginOverlay {
-    position: fixed;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(135deg, #2c3e50, #34495e);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-}
-
-.login-card {
-    background: white;
-    padding: 30px;
-    border-radius: 12px;
-    width: 320px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-}
-
-.login-card h2 {
-    margin-bottom: 20px;
-    color: #2c3e50;
-}
-
-.login-card input {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 15px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-}
-
-.login-card button {
-    width: 100%;
-    padding: 10px;
-    border: none;
-    background: #2c3e50;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.login-card button:hover {
-    background: #1a252f;
-}
-
-#error {
-    color: red;
-    margin-top: 10px;
-    font-size: 14px;
-}
-
-/* -------- CONTENUTO -------- */
 
 .container {
     max-width: 1100px;
@@ -88,7 +32,11 @@ h1 { text-align: center; }
     box-shadow: 0 0 6px rgba(0,0,0,0.08);
 }
 
-table { width: 100%; border-collapse: collapse; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
 th, td { padding: 8px; }
 
 th {
@@ -100,7 +48,11 @@ th {
 td { border-bottom: 1px solid #eee; }
 tr:hover { background: #fafafa; }
 
-.importo { text-align: right; font-weight: bold; }
+.importo {
+    text-align: right;
+    font-weight: bold;
+}
+
 .dare { color: #c0392b; }
 .avere { color: #2e7d32; }
 
@@ -111,17 +63,76 @@ tr:hover { background: #fafafa; }
 }
 
 button.tab {
-    margin-right:5px;
-    padding:6px 10px;
-    border:none;
-    cursor:pointer;
-    border-radius:5px;
-    background:#ddd;
+    margin: 3px;
+    padding: 7px 11px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    background: #ddd;
 }
 
 button.tab.active {
-    background:#2c3e50;
-    color:white;
+    background: #2c3e50;
+    color: white;
+}
+
+#filtro {
+    padding: 9px;
+    width: 280px;
+    max-width: 90%;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+#stato {
+    font-size: 13px;
+    color: #666;
+    margin: 8px 0;
+}
+
+#loginOverlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg,#2c3e50,#34495e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.login-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 300px;
+    text-align: center;
+}
+
+.login-card input {
+    width: 90%;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+.login-card button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background: #2c3e50;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#error {
+    color: red;
+    margin-top: 10px;
+}
+
+@media(max-width:700px) {
+    .grid { grid-template-columns: 1fr; }
+    table { font-size: 12px; }
+    th, td { padding: 6px 4px; }
 }
 </style>
 </head>
@@ -132,7 +143,8 @@ button.tab.active {
 <div id="loginOverlay">
     <div class="login-card">
         <h2>Accesso</h2>
-        <input type="password" id="passwordInput" placeholder="Inserisci password">
+        <input type="password" id="passwordInput"
+               placeholder="Inserisci password">
         <button onclick="checkPassword()">Accedi</button>
         <div id="error"></div>
     </div>
@@ -141,13 +153,20 @@ button.tab.active {
 <div id="menu-container"></div>
 
 <div class="container">
+
 <h1>Movimenti Conto Corrente</h1>
 
 <div id="tabs"></div>
 
 <div class="card">
-    <input type="text" id="filtro" placeholder="Cerca causale...">
-    <div id="totali" style="margin:10px 0;font-weight:bold;"></div>
+
+    <input type="text" id="filtro"
+           placeholder="Cerca causale in tutto l'archivio...">
+
+    <div id="stato">Caricamento ultimi 150 movimenti...</div>
+
+    <div id="totali"
+         style="margin:10px 0;font-weight:bold;"></div>
 
     <table id="tabella">
         <thead>
@@ -159,22 +178,25 @@ button.tab.active {
         </thead>
         <tbody></tbody>
     </table>
+
 </div>
 
 <div class="grid">
-<div class="card">
-    <h3>Saldo nel tempo</h3>
-    <canvas id="saldoChart"></canvas>
+
+    <div class="card">
+        <h3>Saldo nel tempo</h3>
+        <canvas id="saldoChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h3>Entrate vs Uscite</h3>
+        <canvas id="pieChart"></canvas>
+    </div>
+
 </div>
 
 <div class="card">
-    <h3>Entrate vs Uscite</h3>
-    <canvas id="pieChart"></canvas>
-</div>
-</div>
-
-<div class="card">
-    <h3>Spesa per giorno</h3>
+    <h3>Movimenti per giorno</h3>
     <canvas id="barChart"></canvas>
 </div>
 
@@ -183,19 +205,23 @@ button.tab.active {
 <script>
 
 // ---------------- MENU ----------------
+
 fetch("menu.html")
-.then(r=>r.text())
-.then(d=>document.getElementById("menu-container").innerHTML=d);
+.then(r => r.text())
+.then(d => {
+    document.getElementById("menu-container").innerHTML = d;
+});
 
 // ---------------- PASSWORD ----------------
 
-function codificaData(data){
+function codificaData(data) {
     const map = ['a','b','c','d','e','f','g','h','i','j'];
+
     return data.replace(/\d/g, d => map[d])
                .replace(/\//g, '@');
 }
 
-function generaPasswordOggi(){
+function generaPasswordOggi() {
     let oggi = new Date();
 
     let raw =
@@ -206,9 +232,38 @@ function generaPasswordOggi(){
     return codificaData(raw);
 }
 
-// ---------------- URL NASCOSTO ----------------
+function checkPassword() {
 
-function getUrl(){
+    let input = document.getElementById("passwordInput").value;
+
+    if(input === generaPasswordOggi()) {
+
+        sessionStorage.setItem("auth","ok");
+
+        document.getElementById("loginOverlay").style.display = "none";
+
+        caricaDati();
+
+    } else {
+        document.getElementById("error").innerText = "Password errata";
+    }
+}
+
+window.onload = () => {
+
+    if(sessionStorage.getItem("auth") === "ok") {
+
+        document.getElementById("loginOverlay").style.display = "none";
+
+        caricaDati();
+    }
+};
+
+// ---------------- URL AZURE ----------------
+
+// Mantiene la stessa chiave già utilizzata.
+
+function getUrl(nomeFunction) {
 
     const parts = [
         "I-rrqvXKD9io",
@@ -220,485 +275,450 @@ function getUrl(){
 
     const key = parts.join("");
 
-    return "https://agendavillamaxapi-dyhrhdhzdzewh5hz.canadacentral-01.azurewebsites.net/api/GetCCTop?code=" + key;
+    return "https://agendavillamaxapi-dyhrhdhzdzewh5hz.canadacentral-01.azurewebsites.net/api/"
+        + nomeFunction + "?code=" + key;
 }
 
-// ---------------- LOGIN ----------------
+// ---------------- VARIABILI ----------------
 
-function checkPassword(){
+let dati = [];
+let datiCompleti = null;
 
-    let input = document.getElementById("passwordInput").value;
-    let corretta = generaPasswordOggi();
+let datiPerMese = {};
+let meseAttivo = "";
 
-    if(input === corretta){
+let filtroTesto = "";
+let ricercaAttiva = false;
+let caricamentoCompleto = false;
 
-        sessionStorage.setItem("auth","ok");
+let timerRicerca = null;
 
-        document.getElementById("loginOverlay").style.display="none";
+const mesi = [
+    "Gen","Feb","Mar","Apr","Mag","Giu",
+    "Lug","Ago","Set","Ott","Nov","Dic"
+];
 
-        caricaDati();
+let saldoChart, pieChart, barChart;
+
+// ---------------- CARICAMENTO INIZIALE ----------------
+
+async function caricaDati() {
+
+    document.getElementById("stato").innerText =
+        "Caricamento ultimi 150 movimenti...";
+
+    try {
+
+        const response = await fetch(getUrl("GetCCTop"));
+
+        if(!response.ok)
+            throw new Error("Errore HTTP " + response.status);
+
+        const json = await response.json();
+
+        dati = normalizzaDati(json);
+
+        aggiornaArchivio();
+
+        document.getElementById("stato").innerText =
+            "Visualizzazione ultimi 150 movimenti.";
+
+        renderCompleto();
+
+    } catch(error) {
+
+        document.getElementById("stato").innerText =
+            "Errore caricamento: " + error.message;
+
+        console.error(error);
+    }
+}
+
+// ---------------- NORMALIZZAZIONE ----------------
+
+function normalizzaDati(json) {
+
+    return json.map(r => {
+
+        const data = normalizzaData(r.DataContabile);
+
+        return {
+            data: data,
+            label: formattaData(data),
+            causale: (r.Causale || "").trim(),
+            importo: Number(r.Importo) || 0,
+            tipo: r.azione
+        };
+
+    }).sort((a,b) => a.data - b.data);
+}
+
+function normalizzaData(d) {
+
+    if(d instanceof Date) return d;
+
+    const p = String(d).substring(0,10).split("-");
+
+    return new Date(
+        Number(p[0]),
+        Number(p[1])-1,
+        Number(p[2])
+    );
+}
+
+function formattaData(d) {
+
+    return String(d.getDate()).padStart(2,"0") + "/" +
+           String(d.getMonth()+1).padStart(2,"0") + "/" +
+           d.getFullYear();
+}
+
+function chiaveMese(d) {
+
+    return d.getFullYear() + "-" +
+        String(d.getMonth()+1).padStart(2,"0");
+}
+
+// ---------------- ARCHIVIO PER MESE ----------------
+
+function aggiornaArchivio() {
+
+    datiPerMese = {};
+
+    dati.forEach(r => {
+
+        const key = chiaveMese(r.data);
+
+        if(!datiPerMese[key])
+            datiPerMese[key] = [];
+
+        datiPerMese[key].push(r);
+    });
+
+    const keys = Object.keys(datiPerMese).sort().reverse();
+
+    if(!keys.includes(meseAttivo))
+        meseAttivo = keys[0] || "";
+
+}
+
+// ---------------- RICERCA COMPLETA ----------------
+
+async function caricaArchivioCompleto() {
+
+    if(datiCompleti !== null)
+        return;
+
+    if(caricamentoCompleto)
+        return caricamentoCompleto;
+
+    document.getElementById("stato").innerText =
+        "Ricerca nell'intero archivio: caricamento dati...";
+
+    caricamentoCompleto = (async () => {
+
+        try {
+
+            const response = await fetch(getUrl("GetCC"));
+
+            if(!response.ok)
+                throw new Error("Errore HTTP " + response.status);
+
+            const json = await response.json();
+
+            datiCompleti = normalizzaDati(json);
+
+        } catch(error) {
+
+            document.getElementById("stato").innerText =
+                "Errore ricerca completa: " + error.message;
+
+            throw error;
+
+        } finally {
+
+            caricamentoCompleto = false;
+        }
+
+    })();
+
+    return caricamentoCompleto;
+}
+
+// ---------------- EVENTO RICERCA ----------------
+
+document.getElementById("filtro").addEventListener("input", () => {
+
+    filtroTesto =
+        document.getElementById("filtro").value.trim().toLowerCase();
+
+    clearTimeout(timerRicerca);
+
+    timerRicerca = setTimeout(async () => {
+
+        if(filtroTesto !== "") {
+
+            try {
+
+                await caricaArchivioCompleto();
+
+                ricercaAttiva = true;
+
+                document.getElementById("stato").innerText =
+                    "Ricerca completa su tutto l'archivio: " +
+                    datiCompleti.length + " movimenti disponibili.";
+
+                renderCompleto();
+
+            } catch(error) {
+                console.error(error);
+            }
+
+        } else {
+
+            ricercaAttiva = false;
+
+            document.getElementById("stato").innerText =
+                "Visualizzazione ultimi 150 movimenti.";
+
+            renderCompleto();
+        }
+
+    }, 350);
+
+});
+
+// ---------------- TABS MENSILI ----------------
+
+function creaTabs() {
+
+    const container = document.getElementById("tabs");
+
+    container.innerHTML = "";
+
+    if(ricercaAttiva) {
+
+        const btn = document.createElement("button");
+
+        btn.className = "tab active";
+        btn.innerText = "Tutto l'archivio";
+
+        container.appendChild(btn);
+
+        return;
+    }
+
+    Object.keys(datiPerMese)
+        .sort()
+        .reverse()
+        .forEach(k => {
+
+            const [anno,mese] = k.split("-");
+
+            const btn = document.createElement("button");
+
+            btn.className =
+                "tab" + (k === meseAttivo ? " active" : "");
+
+            btn.innerText = mesi[parseInt(mese)-1] + " " + anno;
+
+            btn.onclick = () => {
+
+                meseAttivo = k;
+
+                renderCompleto();
+            };
+
+            container.appendChild(btn);
+        });
+}
+
+// ---------------- RENDER PRINCIPALE ----------------
+
+function renderCompleto() {
+
+    creaTabs();
+
+    let lista;
+
+    if(ricercaAttiva && datiCompleti !== null) {
+
+        lista = datiCompleti.filter(r =>
+            r.causale.toLowerCase().includes(filtroTesto)
+        );
 
     } else {
-        document.getElementById("error").innerText="Password errata";
+
+        lista = (datiPerMese[meseAttivo] || []).slice();
     }
+
+    renderTabella(lista);
+
+    creaGrafici(lista);
 }
 
-window.onload = () => {
-    if(sessionStorage.getItem("auth")==="ok"){
-        document.getElementById("loginOverlay").style.display="none";
-        caricaDati();
-    }
-};
+// ---------------- TABELLA ----------------
 
-// ---------------- DATI ----------------
+function renderTabella(lista) {
 
-let dati=[];
-let datiPerMese={};
-let meseAttivo="";
-let filtroTesto="";
+    const tbody = document.querySelector("#tabella tbody");
 
-const mesi = ["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
+    tbody.innerHTML = "";
 
-let saldoChart, pieChart, barChart;
+    let entrate = 0;
+    let uscite = 0;
 
-function caricaDati(){
+    const ordinata = lista.slice().reverse();
 
-    const url = getUrl();
+    ordinata.forEach(r => {
 
-        
-fetch(getUrl())
-.then(r=>r.json())
-.then(json=>{
+        if(r.importo > 0)
+            entrate += r.importo;
+        else
+            uscite += Math.abs(r.importo);
 
-    dati = json.map(r=>{
-        let d = normalizzaData(r.DataContabile);
-        let date = new Date(d);
+        const tipoClass =
+            r.importo < 0 ? "dare" : "avere";
 
-        return {
-            data: date,
-            label: date.getDate()+" "+mesi[date.getMonth()],
-            causale: (r.Causale||"").trim(),
-            importo: parseFloat(r.Importo),
-            tipo: r.azione
-        };
-    });
+        const tr = document.createElement("tr");
 
-    dati.sort((a,b)=>a.data-b.data);
-
-    dati.forEach(r=>{
-        let key = r.data.getFullYear()+"-"+(r.data.getMonth()+1).toString().padStart(2,'0');
-        if(!datiPerMese[key]) datiPerMese[key]=[];
-        datiPerMese[key].push(r);
-    });
-
-    meseAttivo = Object.keys(datiPerMese).sort().reverse()[0];
-
-    creaTabs();
-    renderTabella();
-    creaGrafici();
-});
-}
-
-// ---------------- UI ----------------
-
-document.addEventListener("input", e=>{
-    if(e.target.id==="filtro"){
-        filtroTesto = e.target.value.toLowerCase();
-        renderTabella();
-        creaGrafici();
-    }
-});
-
-function normalizzaData(d){
-    if(!d) return "";
-    let clean = d.replace(/[^\d-]/g,"");
-    return clean.substring(0,10);
-}
-
-function creaTabs(){
-    const container = document.getElementById("tabs");
-    container.innerHTML="";
-
-    Object.keys(datiPerMese).sort().reverse().forEach(k=>{
-        let [anno,mese]=k.split("-");
-        let nome = mesi[parseInt(mese)-1]+" "+anno;
-
-        let btn=document.createElement("button");
-        btn.className="tab"+(k===meseAttivo?" active":"");
-        btn.innerText=nome;
-
-        btn.onclick=()=>{
-            meseAttivo=k;
-            creaTabs();
-            renderTabella();
-            creaGrafici();
-        };
-
-        container.appendChild(btn);
-    });
-}
-
-function renderTabella(){
-    const tbody=document.querySelector("#tabella tbody");
-    tbody.innerHTML="";
-
-    let lista = datiPerMese[meseAttivo] || [];
-
-    let entrate=0, uscite=0;
-
-    lista
-    .filter(r=>r.causale.toLowerCase().includes(filtroTesto))
-    .slice().reverse()
-    .forEach(r=>{
-
-        if(r.importo>0) entrate+=r.importo;
-        else uscite+=Math.abs(r.importo);
-
-        let tipoClass = r.tipo==="D"?"dare":"avere";
-
-        tbody.innerHTML+=`
-        <tr>
-            <td>${r.label}</td>
-            <td>${r.causale}</td>
+        tr.innerHTML = `
+            <td>${formattaData(r.data)}</td>
+            <td></td>
             <td class="importo ${tipoClass}">
-                ${r.importo.toFixed(2)}
+                ${r.importo.toLocaleString("it-IT", {
+                    minimumFractionDigits:2,
+                    maximumFractionDigits:2
+                })}
             </td>
-        </tr>`;
+        `;
+
+        tr.children[1].textContent = r.causale;
+
+        tbody.appendChild(tr);
     });
 
     document.getElementById("totali").innerHTML =
-        `Entrate: ${entrate.toFixed(2)} | Uscite: ${uscite.toFixed(2)} | Saldo: ${(entrate-uscite).toFixed(2)}`;
+
+        "Movimenti: " + lista.length +
+        " | Entrate: " + entrate.toFixed(2) +
+        " | Uscite: " + uscite.toFixed(2) +
+        " | Saldo netto: " + (entrate-uscite).toFixed(2);
 }
 
-function creaGrafici(){
+// ---------------- GRAFICI ----------------
 
-    let lista = datiPerMese[meseAttivo] || [];
-    lista = lista.filter(r=>r.causale.toLowerCase().includes(filtroTesto));
+function creaGrafici(lista) {
 
-    let labels=[], saldo=[], cumulato=0;
-    let entrate=0, uscite=0;
-    let perGiorno={};
+    let labels = [];
+    let saldo = [];
+    let cumulato = 0;
 
-    lista.forEach(r=>{
-        cumulato+=r.importo;
-        labels.push(r.label);
+    let entrate = 0;
+    let uscite = 0;
+
+    let perGiorno = {};
+
+    lista.forEach(r => {
+
+        cumulato += r.importo;
+
+        labels.push(formattaData(r.data));
         saldo.push(cumulato);
 
-        if(r.importo>0) entrate+=r.importo;
-        else uscite+=Math.abs(r.importo);
+        if(r.importo > 0)
+            entrate += r.importo;
+        else
+            uscite += Math.abs(r.importo);
 
-        let key=r.data.toISOString().substring(0,10);
+        const key =
+            r.data.getFullYear() + "-" +
+            String(r.data.getMonth()+1).padStart(2,"0") + "-" +
+            String(r.data.getDate()).padStart(2,"0");
 
-        if(!perGiorno[key]){
-            perGiorno[key]={label:r.label,data:r.data,totale:0};
+        if(!perGiorno[key]) {
+
+            perGiorno[key] = {
+                label: formattaData(r.data),
+                data: r.data,
+                totale: 0
+            };
         }
-        perGiorno[key].totale+=Math.abs(r.importo);
+
+        perGiorno[key].totale += Math.abs(r.importo);
+
     });
 
     if(saldoChart) saldoChart.destroy();
     if(pieChart) pieChart.destroy();
     if(barChart) barChart.destroy();
 
-    saldoChart = new Chart(document.getElementById("saldoChart"),{
-        type:"line",
-        data:{ labels:labels, datasets:[{ label:"Saldo", data:saldo }] }
-    });
+    // SALDO CUMULATIVO
 
-    pieChart = new Chart(document.getElementById("pieChart"),{
-        type:"pie",
-        data:{ labels:["Entrate","Uscite"], datasets:[{data:[entrate,uscite]}] }
-    });
-
-    let giorniArray = Object.values(perGiorno);
-    giorniArray.sort((a,b)=>a.data-b.data);
-
-    barChart = new Chart(document.getElementById("barChart"),{
-        type:"bar",
-        data:{
-            labels:giorniArray.map(g=>g.label),
-            datasets:[{ label:"Speso", data:giorniArray.map(g=>g.totale) }]
+    saldoChart = new Chart(
+        document.getElementById("saldoChart"),
+        {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Saldo cumulativo movimenti",
+                    data: saldo,
+                    borderWidth: 2,
+                    pointRadius: 2,
+                    tension: 0.15
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: true }
+                }
+            }
         }
-    });
-}
+    );
 
-</script>
+    // ENTRATE VS USCITE
 
-</body>
-</html>th, td { padding: 8px; }
-
-th {
-    background: #2c3e50;
-    color: white;
-    text-align: left;
-}
-
-td { border-bottom: 1px solid #eee; }
-
-tr:hover { background: #fafafa; }
-
-.importo { text-align: right; font-weight: bold; }
-.dare { color: #c0392b; }
-.avere { color: #2e7d32; }
-
-.data { color: #666; font-size: 13px; }
-.causale { font-size: 14px; }
-
-.grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-}
-
-button.tab {
-    margin-right:5px;
-    padding:6px 10px;
-    border:none;
-    cursor:pointer;
-    border-radius:5px;
-    background:#ddd;
-}
-
-button.tab.active {
-    background:#2c3e50;
-    color:white;
-}
-
-input {
-    padding:6px;
-    width:250px;
-    margin-bottom:10px;
-}
-</style>
-</head>
-
-<body>
-
-<div id="menu-container"></div>
-
-<div class="container">
-<h1>Movimenti Conto Corrente</h1>
-
-<div id="tabs"></div>
-
-<div class="card">
-    <input type="text" id="filtro" placeholder="Cerca causale...">
-    <div id="totali" style="margin:10px 0;font-weight:bold;"></div>
-
-    <table id="tabella">
-        <thead>
-        <tr>
-            <th>Data</th>
-            <th>Causale</th>
-            <th style="text-align:right">Importo</th>
-        </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-</div>
-
-<div class="grid">
-<div class="card">
-    <h3>Saldo nel tempo</h3>
-    <canvas id="saldoChart"></canvas>
-</div>
-
-<div class="card">
-    <h3>Entrate vs Uscite</h3>
-    <canvas id="pieChart"></canvas>
-</div>
-</div>
-
-<div class="card">
-    <h3>Spesa per giorno</h3>
-    <canvas id="barChart"></canvas>
-</div>
-
-</div>
-
-<script>
-fetch("menu.html")
-.then(r=>r.text())
-.then(d=>document.getElementById("menu-container").innerHTML=d);
-
-const url = "https://agendavillamaxapi-dyhrhdhzdzewh5hz.canadacentral-01.azurewebsites.net/api/GetCCTop?code=I-rrqvXKD9iosCOpeRZbyFEuhXI_HuPb2QZoGpMU95g9AzFuuPP7BQ==";
-
-let dati=[];
-let datiPerMese={};
-let meseAttivo="";
-let filtroTesto="";
-
-const mesi = ["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
-
-let saldoChart, pieChart, barChart;
-
-fetch(url)
-.then(r=>r.json())
-.then(json=>{
-
-    dati = json.map(r=>{
-        let d = normalizzaData(r.DataContabile);
-        let date = new Date(d);
-
-        return {
-            data: date,
-            label: date.getDate()+" "+mesi[date.getMonth()],
-            causale: (r.Causale||"").trim(),
-            importo: parseFloat(r.Importo),
-            tipo: r.azione
-        };
-    });
-
-    dati.sort((a,b)=>a.data-b.data);
-
-    // raggruppo per mese
-    dati.forEach(r=>{
-        let key = r.data.getFullYear()+"-"+(r.data.getMonth()+1).toString().padStart(2,'0');
-        if(!datiPerMese[key]) datiPerMese[key]=[];
-        datiPerMese[key].push(r);
-    });
-
-    meseAttivo = Object.keys(datiPerMese).sort().reverse()[0];
-
-    creaTabs();
-    renderTabella();
-    creaGrafici();
-});
-
-// filtro input
-document.addEventListener("input", e=>{
-    if(e.target.id==="filtro"){
-        filtroTesto = e.target.value.toLowerCase();
-        renderTabella();
-        creaGrafici();
-    }
-});
-
-function normalizzaData(d){
-    if(!d) return "";
-    let clean = d.replace(/[^\d-]/g,"");
-    return clean.substring(0,10);
-}
-
-function creaTabs(){
-    const container = document.getElementById("tabs");
-    container.innerHTML="";
-
-    Object.keys(datiPerMese).sort().reverse().forEach(k=>{
-        let [anno,mese]=k.split("-");
-        let nome = mesi[parseInt(mese)-1]+" "+anno;
-
-        let btn=document.createElement("button");
-        btn.className="tab"+(k===meseAttivo?" active":"");
-        btn.innerText=nome;
-
-        btn.onclick=()=>{
-            meseAttivo=k;
-            creaTabs();
-            renderTabella();
-            creaGrafici();
-        };
-
-        container.appendChild(btn);
-    });
-}
-
-function renderTabella(){
-    const tbody=document.querySelector("#tabella tbody");
-    tbody.innerHTML="";
-
-    let lista = datiPerMese[meseAttivo] || [];
-
-    let entrate=0, uscite=0;
-
-    lista
-    .filter(r=>r.causale.toLowerCase().includes(filtroTesto))
-    .slice().reverse()
-    .forEach(r=>{
-
-        if(r.importo>0) entrate+=r.importo;
-        else uscite+=Math.abs(r.importo);
-
-        let tipoClass = r.tipo==="D"?"dare":"avere";
-
-        tbody.innerHTML+=`
-        <tr>
-            <td class="data">${r.label}</td>
-            <td class="causale">${r.causale}</td>
-            <td class="importo ${tipoClass}">
-                ${r.importo.toFixed(2)}
-            </td>
-        </tr>`;
-    });
-
-    document.getElementById("totali").innerHTML =
-        `Entrate: ${entrate.toFixed(2)} | Uscite: ${uscite.toFixed(2)} | Saldo: ${(entrate-uscite).toFixed(2)}`;
-}
-
-function creaGrafici(){
-
-    let lista = datiPerMese[meseAttivo] || [];
-
-    lista = lista.filter(r=>r.causale.toLowerCase().includes(filtroTesto));
-
-    let labels=[], saldo=[], cumulato=0;
-    let entrate=0, uscite=0;
-    let perGiorno={};
-
-    lista.forEach(r=>{
-        cumulato+=r.importo;
-        labels.push(r.label);
-        saldo.push(cumulato);
-
-        if(r.importo>0) entrate+=r.importo;
-        else uscite+=Math.abs(r.importo);
-
-        let key=r.data.toISOString().substring(0,10);
-
-        if(!perGiorno[key]){
-            perGiorno[key]={label:r.label,data:r.data,totale:0};
+    pieChart = new Chart(
+        document.getElementById("pieChart"),
+        {
+            type: "pie",
+            data: {
+                labels: ["Entrate","Uscite"],
+                datasets: [{
+                    data: [entrate,uscite]
+                }]
+            },
+            options: {
+                responsive: true
+            }
         }
-        perGiorno[key].totale+=Math.abs(r.importo);
-    });
+    );
 
-    if(saldoChart) saldoChart.destroy();
-    if(pieChart) pieChart.destroy();
-    if(barChart) barChart.destroy();
+    // MOVIMENTI GIORNALIERI
 
-    saldoChart = new Chart(document.getElementById("saldoChart"),{
-        type:"line",
-        data:{
-            labels:labels,
-            datasets:[{
-                label:"Saldo",
-                data:saldo,
-                borderWidth:2,
-                tension:0.3
-            }]
+    const giorniArray = Object.values(perGiorno)
+        .sort((a,b) => a.data-b.data);
+
+    barChart = new Chart(
+        document.getElementById("barChart"),
+        {
+            type: "bar",
+            data: {
+                labels: giorniArray.map(g => g.label),
+                datasets: [{
+                    label: "Volume movimenti giornalieri",
+                    data: giorniArray.map(g => g.totale)
+                }]
+            },
+            options: {
+                responsive: true
+            }
         }
-    });
-
-    pieChart = new Chart(document.getElementById("pieChart"),{
-        type:"pie",
-        data:{
-            labels:["Entrate","Uscite"],
-            datasets:[{data:[entrate,uscite]}]
-        }
-    });
-
-    let giorniArray = Object.values(perGiorno);
-    giorniArray.sort((a,b)=>a.data-b.data);
-
-    barChart = new Chart(document.getElementById("barChart"),{
-        type:"bar",
-        data:{
-            labels:giorniArray.map(g=>g.label),
-            datasets:[{
-                label:"Speso",
-                data:giorniArray.map(g=>g.totale)
-            }]
-        }
-    });
+    );
 }
+
 </script>
 
 </body>
