@@ -372,17 +372,6 @@ window.onload = () => {
 // =====================================================
 
 function getApiBase() {
-
-    const parts = [
-        "I-rrqvXKD9io",
-        "sCOpeRZbyFE",
-        "uhXI_HuPb2QZ",
-        "oGpMU95g9AzF",
-        "uuPP7BQ=="
-    ];
-
-    const key = parts.join("");
-
     return "https://agendavillamaxapi-dyhrhdhzdzewh5hz.canadacentral-01.azurewebsites.net/api/";
 }
 
@@ -575,17 +564,13 @@ async function caricaArchivioCompleto() {
 
 
 // =====================================================
-// DATI ATTUALMENTE UTILIZZATI
+// MODALITA' DI VISUALIZZAZIONE
 // =====================================================
 
-function getDatiAttivi() {
-
-    if (filtroTesto.trim() !== "" && datiCompleti !== null) {
-        return datiCompleti;
-    }
-
-    return dati;
-
+// Quando il box ricerca contiene testo siamo in modalità archivio completo.
+// In questa modalità NON esistono filtri o suddivisioni per mese.
+function ricercaAttiva() {
+    return filtroTesto.trim() !== "";
 }
 
 
@@ -595,11 +580,23 @@ function getDatiAttivi() {
 
 function aggiornaVisualizzazione() {
 
-    const sorgente = getDatiAttivi();
+    if (ricercaAttiva()) {
 
+        // GetCC: archivio completo, senza raggruppamento mensile.
+        datiPerMese = {};
+        meseAttivo = "";
+
+        creaTabs();          // Nasconde le schede mensili
+        renderTabella();     // Mostra tutti i risultati della ricerca
+        creaGrafici();       // Grafici sull'intero risultato della ricerca
+
+        return;
+    }
+
+    // GetCCTop: ultimi 150 movimenti, suddivisi per mese.
     datiPerMese = {};
 
-    sorgente.forEach(r => {
+    dati.forEach(r => {
 
         const key =
             r.data.getFullYear() + "-" +
@@ -620,11 +617,8 @@ function aggiornaVisualizzazione() {
     }
 
     creaTabs();
-
     renderTabella();
-
     creaGrafici();
-
 }
 
 
@@ -703,6 +697,14 @@ function creaTabs() {
 
     container.innerHTML = "";
 
+    // In modalità GetCC le schede mensili non devono comparire.
+    if (ricercaAttiva()) {
+        container.style.display = "none";
+        return;
+    }
+
+    container.style.display = "block";
+
     Object.keys(datiPerMese)
         .sort()
         .reverse()
@@ -723,9 +725,7 @@ function creaTabs() {
                 meseAttivo = k;
 
                 creaTabs();
-
                 renderTabella();
-
                 creaGrafici();
 
             };
@@ -743,12 +743,16 @@ function creaTabs() {
 
 function getListaMese() {
 
-    const lista = datiPerMese[meseAttivo] || [];
+    // GetCC: tutti i movimenti dell'archivio, filtrati solo per causale.
+    // Nessun filtro sul mese selezionato in precedenza.
+    if (ricercaAttiva()) {
+        return (datiCompleti || []).filter(r =>
+            r.causale.toLowerCase().includes(filtroTesto)
+        );
+    }
 
-    return lista.filter(r =>
-        r.causale.toLowerCase().includes(filtroTesto)
-    );
-
+    // GetCCTop: solo movimenti del mese selezionato.
+    return datiPerMese[meseAttivo] || [];
 }
 
 
