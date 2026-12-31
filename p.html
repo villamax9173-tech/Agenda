@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codice Data</title>
+</head>
+<body>
+
+    <div id="codice"></div>
+
+    <script>
+        function generaCodiceData() {
+
+            // Data odierna nel formato gg/mm/aaaa
+            const oggi = new Date();
+
+            const data =
+                String(oggi.getDate()).padStart(2, '0') + '/' +
+                String(oggi.getMonth() + 1).padStart(2, '0') + '/' +
+                oggi.getFullYear();
+
+            // Sostituzione cifre
+            const codice = data
+                .replace(/0/g, 'a')
+                .replace(/1/g, 'b')
+                .replace(/2/g, 'c')
+                .replace(/3/g, 'd')
+                .replace(/4/g, 'e')
+                .replace(/5/g, 'f')
+                .replace(/6/g, 'g')
+                .replace(/7/g, 'h')
+                .replace(/8/g, 'i')
+                .replace(/9/g, 'j')
+                .replace(/\//g, '@');
+
+            document.getElementById('codice').textContent = codice;
+        }
+
+        generaCodiceData();
+    </script>
+
+</body>
+</html>
